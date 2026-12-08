@@ -22,8 +22,9 @@
 
 Veja o **CapiTexto Desktop** digitando texto ao vivo e aplicando os diferenciais brasileiros (ABNT NBR 14724 em 1 clique, Citação 4 cm, R$ por Extenso, validação de CPF e Modo Redação ENEM 30 linhas):
 
-- **[▶ Assistir ao vídeo na Landing Page](https://marlon-agents.github.io/capitexto/)**
-- **[📥 Baixar vídeo de demonstração (`demo-capitexto.mp4`)](site/demo-capitexto.mp4)**
+- **[▶ Assistir aos vídeos (16:9 e 9:16) na Landing Page](https://marlon-agents.github.io/capitexto/)**
+- **[📥 Vídeo Horizontal 16:9 (`demo-capitexto.mp4` · 60 FPS + Áudio PT-BR)](site/demo-capitexto.mp4)**
+- **[📱 Vídeo Vertical 9:16 para Reels / Shorts / TikTok (`demo-capitexto-vertical.mp4` · 60 FPS)](site/demo-capitexto-vertical.mp4)**
 
 ---
 
