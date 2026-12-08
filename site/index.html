@@ -1,372 +1,501 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="pt-BR">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CapiTexto — O Processador de Textos Brasileiro em Rust</title>
-  <meta name="description" content="Gratuito, 100% offline, leve em Rust, compatível com .docx e pronto para o Brasil: ABNT NBR 14724 em 1 clique, R$ por extenso, CPF/CNPJ, Modo Redação ENEM e atalhos do Word Brasil." />
-  <link rel="icon" type="image/svg+xml" href="icon.svg" />
-  <style>
-    :root {
-      --bg: #f8fafc;
-      --surface: #ffffff;
-      --text: #0f172a;
-      --muted: #475569;
-      --border: #e2e8f0;
-      --blue: #1d56d8;
-      --blue-dark: #1640a8;
-      --green: #109b63;
-      --gold: #eab308;
-      --radius: 16px;
-      --shadow: 0 18px 45px rgba(15, 23, 42, 0.08);
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.6;
-      -webkit-font-smoothing: antialiased;
-    }
-    a { color: inherit; text-decoration: none; }
-    .container { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CapiTexto — Processador de Textos Brasileiro em Rust · ABNT, Offline &amp; Open-Source</title>
+<meta name="description" content="CapiTexto é um processador de textos gratuito, 100% offline e nativo em Rust feito para o Brasil: ABNT NBR 14724 em 1 clique, R$ por extenso, CPF/CNPJ, Modo Redação ENEM e atalhos Word Brasil.">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<style>
+:root{
+  --bg:#0A0A0B;
+  --surface:#121316;
+  --surface-2:#191B20;
+  --ink:#F6F7F2;
+  --muted:#A1A7B3;
+  --line:#252830;
+  --lime:#C8F542;
+  --lime-ink:#0A0A0B;
+  --radius:16px;
+}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth}
+body{
+  font:500 17px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  color:var(--ink);
+  background:var(--bg);
+  background-image:
+    linear-gradient(rgba(255,255,255,.028) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(255,255,255,.028) 1px,transparent 1px);
+  background-size:44px 44px;
+  -webkit-font-smoothing:antialiased;
+}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
 
-    /* Nav */
-    header {
-      position: sticky; top: 0; z-index: 40;
-      background: rgba(248, 250, 252, 0.88);
-      backdrop-filter: blur(12px);
-      border-bottom: 1px solid var(--border);
-    }
-    .nav {
-      display: flex; align-items: center; justify-content: space-between;
-      height: 68px;
-    }
-    .brand { display: flex; align-items: center; gap: 12px; font-weight: 800; font-size: 1.2rem; letter-spacing: -0.02em; }
-    .brand img { width: 34px; height: 34px; border-radius: 8px; }
-    .nav-links { display: flex; align-items: center; gap: 24px; font-size: 0.95rem; color: var(--muted); font-weight: 500; }
-    .nav-links a:hover { color: var(--blue); }
-    .btn {
-      display: inline-flex; align-items: center; justify-content: center; gap: 10px;
-      padding: 12px 22px; border-radius: 12px; font-weight: 600; font-size: 0.95rem;
-      transition: transform 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
-      cursor: pointer; border: 1px solid transparent;
-    }
-    .btn-primary { background: var(--blue); color: #fff; box-shadow: 0 8px 20px rgba(29, 86, 216, 0.25); }
-    .btn-primary:hover { background: var(--blue-dark); transform: translateY(-1px); }
-    .btn-secondary { background: var(--surface); color: var(--text); border-color: var(--border); }
-    .btn-secondary:hover { border-color: #cbd5e1; background: #f1f5f9; }
+/* Top nav */
+header{
+  position:sticky;top:0;z-index:50;
+  background:rgba(10,10,11,.82);
+  backdrop-filter:blur(14px);
+  border-bottom:1px solid var(--line);
+}
+.nav{display:flex;align-items:center;justify-content:space-between;height:68px;gap:16px}
+.brand{display:flex;align-items:center;gap:12px;font:800 18px ui-monospace,Consolas,monospace;letter-spacing:-.02em}
+.brand img{width:32px;height:32px;border-radius:8px;border:1px solid var(--line)}
+.brand small{color:var(--lime);font-size:11px;border:1px solid rgba(200,245,66,.35);background:rgba(200,245,66,.1);padding:2px 7px;border-radius:999px}
+.nav-links{display:flex;align-items:center;gap:22px;font:600 14px ui-monospace,Consolas,monospace;color:var(--muted)}
+.nav-links a:hover{color:var(--lime)}
 
-    /* Hero */
-    .hero { padding: 76px 0 56px; text-align: center; }
-    .badge {
-      display: inline-flex; align-items: center; gap: 8px;
-      padding: 6px 14px; border-radius: 999px; font-size: 0.85rem; font-weight: 600;
-      background: #ecfdf5; color: #065f46; border: 1px solid #a7f3d0;
-      margin-bottom: 22px;
-    }
-    .badge-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); }
-    h1 {
-      font-size: clamp(2.2rem, 5vw, 3.6rem);
-      line-height: 1.08; letter-spacing: -0.03em; font-weight: 800;
-      max-width: 820px; margin: 0 auto 20px;
-    }
-    h1 span { color: var(--blue); }
-    .hero-sub {
-      font-size: 1.15rem; color: var(--muted);
-      max-width: 680px; margin: 0 auto 32px;
-    }
-    .hero-cta { display: flex; flex-wrap: wrap; gap: 14px; justify-content: center; margin-bottom: 18px; }
-    .hero-meta { font-size: 0.88rem; color: var(--muted); }
-    .hero-preview {
-      margin-top: 46px;
-      background: var(--surface);
-      padding: 12px;
-      border-radius: 20px;
-      border: 1px solid var(--border);
-      box-shadow: var(--shadow);
-    }
-    .hero-preview img { width: 100%; display: block; border-radius: 12px; }
-    .hero-caption { font-size: 0.85rem; color: var(--muted); margin-top: 10px; }
+/* Buttons */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:9px;
+  font:700 14px ui-monospace,Consolas,monospace;
+  padding:11px 20px;border-radius:10px;border:1px solid transparent;
+  cursor:pointer;transition:all .15s ease;
+}
+.btn.lime{background:var(--lime);color:var(--lime-ink)}
+.btn.lime:hover{filter:brightness(1.06);transform:translateY(-1px)}
+.btn.alt{background:var(--surface);color:var(--ink);border-color:var(--line)}
+.btn.alt:hover{border-color:#3d4250;background:var(--surface-2)}
 
-    /* Sections */
-    section { padding: 72px 0; }
-    .section-head { text-align: center; max-width: 680px; margin: 0 auto 48px; }
-    .section-head h2 { font-size: clamp(1.7rem, 3.2vw, 2.35rem); letter-spacing: -0.025em; margin-bottom: 12px; }
-    .section-head p { color: var(--muted); font-size: 1.05rem; }
+/* Hero */
+.hero{padding:86px 0 64px}
+.kicker{font:700 12px ui-monospace,Consolas,monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--lime);margin-bottom:14px}
+h1{font:800 clamp(34px,5.4vw,62px)/1.03 system-ui,-apple-system,sans-serif;letter-spacing:-.035em;max-width:16em;margin-bottom:20px}
+h1 em{font-style:normal;color:var(--lime)}
+.hero-lead{font-size:19px;color:var(--muted);max-width:42em;margin-bottom:30px}
+.hero-actions{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+.hero-meta{font:500 13px ui-monospace,Consolas,monospace;color:var(--muted)}
+.hero-meta span{color:var(--ink)}
 
-    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 22px; }
-    .card {
-      background: var(--surface); border: 1px solid var(--border);
-      border-radius: var(--radius); padding: 26px;
-      transition: transform 0.15s ease, box-shadow 0.15s ease;
-    }
-    .card:hover { transform: translateY(-2px); box-shadow: 0 12px 28px rgba(15, 23, 42, 0.06); }
-    .card-tag {
-      display: inline-block; font-size: 0.78rem; font-weight: 700; text-transform: uppercase;
-      letter-spacing: 0.04em; padding: 4px 10px; border-radius: 8px;
-      background: #eff6ff; color: var(--blue); margin-bottom: 14px;
-    }
-    .card-tag.green { background: #ecfdf5; color: #047857; }
-    .card-tag.gold { background: #fefce8; color: #a16207; }
-    .card h3 { font-size: 1.15rem; margin-bottom: 8px; }
-    .card p { color: var(--muted); font-size: 0.95rem; }
+/* Media frame */
+.media-frame{
+  margin-top:44px;
+  background:var(--surface);
+  border:1px solid var(--line);
+  border-radius:var(--radius);
+  overflow:hidden;
+  box-shadow:0 28px 70px rgba(0,0,0,.55);
+}
+.media-bar{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:10px 16px;background:var(--surface-2);border-bottom:1px solid var(--line);
+  font:600 12px ui-monospace,Consolas,monospace;color:var(--muted);
+}
+.dots{display:flex;gap:7px}
+.dots i{width:10px;height:10px;border-radius:50%;display:block;background:#2f333d}
+.dots i:first-child{background:#ef4444}
+.dots i:nth-child(2){background:#eab308}
+.dots i:nth-child(3){background:#22c55e}
+.media-frame video{width:100%;display:block;background:#000}
 
-    /* Shortcuts & Formats band */
-    .band {
-      background: var(--surface); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);
-    }
-    .kbd-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; }
-    .kbd-item {
-      display: flex; align-items: center; justify-content: space-between;
-      padding: 14px 16px; border-radius: 12px; background: var(--bg); border: 1px solid var(--border);
-      font-size: 0.93rem;
-    }
-    kbd {
-      background: #fff; border: 1px solid #cbd5e1; border-bottom-width: 2px;
-      border-radius: 6px; padding: 3px 8px; font-family: ui-monospace, Consolas, monospace;
-      font-size: 0.84rem; font-weight: 700; color: var(--text);
-    }
+/* Sections */
+section{padding:76px 0;border-top:1px solid var(--line)}
+h2{font:800 clamp(28px,4vw,44px)/1.08 system-ui,-apple-system,sans-serif;letter-spacing:-.025em;margin-bottom:16px;max-width:20em}
+.lead{max-width:44em;font-size:18px;color:var(--muted)}
 
-    /* Comparison table */
-    .table-wrap { overflow-x: auto; background: var(--surface); border-radius: var(--radius); border: 1px solid var(--border); }
-    table { width: 100%; border-collapse: collapse; text-align: left; font-size: 0.95rem; }
-    th, td { padding: 15px 18px; border-bottom: 1px solid var(--border); }
-    th { background: #f1f5f9; font-weight: 700; }
-    tr:last-child td { border-bottom: none; }
-    .yes { color: var(--green); font-weight: 700; }
-    .no { color: #94a3b8; }
+/* Pillars */
+.pillars{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:34px}
+.pillar{
+  background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+  padding:22px;display:flex;flex-direction:column;gap:10px;
+}
+.pillar .idx{font:700 12px ui-monospace,Consolas,monospace;color:var(--lime)}
+.pillar h3{font:800 19px system-ui,sans-serif}
+.pillar p{font-size:14.5px;color:var(--muted);line-height:1.5}
 
-    /* Download box */
-    .download-box {
-      background: linear-gradient(135deg, #1d56d8 0%, #153e9c 100%);
-      color: #fff; border-radius: 24px; padding: 48px 32px; text-align: center;
-      box-shadow: 0 20px 50px rgba(29, 86, 216, 0.28);
-    }
-    .download-box h2 { font-size: clamp(1.7rem, 3vw, 2.3rem); margin-bottom: 12px; }
-    .download-box p { color: #dbeafe; max-width: 600px; margin: 0 auto 28px; }
-    .btn-white { background: #fff; color: var(--blue-dark); }
-    .btn-white:hover { background: #eff6ff; transform: translateY(-1px); }
-    .btn-outline-white { background: transparent; color: #fff; border-color: rgba(255,255,255,0.35); }
-    .btn-outline-white:hover { background: rgba(255,255,255,0.12); }
+/* Filter bar */
+.filters{display:flex;gap:10px;flex-wrap:wrap;margin:26px 0 8px}
+.flt{
+  font:700 12.5px ui-monospace,Consolas,monospace;text-transform:uppercase;letter-spacing:.05em;
+  background:var(--surface);color:var(--muted);border:1px solid var(--line);
+  border-radius:999px;padding:7px 15px;cursor:pointer;transition:all .15s;
+}
+.flt:hover{color:var(--ink);border-color:#3d4250}
+.flt.active{background:var(--lime);color:var(--lime-ink);border-color:var(--lime)}
 
-    footer {
-      padding: 40px 0; text-align: center; color: var(--muted); font-size: 0.9rem;
-      border-top: 1px solid var(--border);
-    }
-    footer a { color: var(--blue); font-weight: 500; }
-    @media (max-width: 680px) {
-      .nav-links { display: none; }
-      .hero { padding-top: 48px; }
-    }
-  </style>
+/* Showcase rows */
+.projects-list{margin-top:16px}
+.row{
+  display:grid;grid-template-columns:.95fr 1.05fr;gap:36px;align-items:center;
+  padding:36px 0;border-top:1px solid var(--line);
+}
+.row:first-child{border-top:0}
+.row.hidden{display:none}
+.badge{
+  display:inline-block;font:700 11.5px ui-monospace,Consolas,monospace;text-transform:uppercase;
+  letter-spacing:.07em;background:rgba(200,245,66,.12);color:var(--lime);
+  border:1px solid rgba(200,245,66,.35);border-radius:999px;padding:3px 11px;
+}
+.row h3{font:800 28px ui-monospace,Consolas,monospace;margin:10px 0 10px}
+.row p{color:var(--muted);font-size:16px}
+.tags{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}
+.tags span{
+  font:600 12px ui-monospace,Consolas,monospace;border:1px solid var(--line);
+  border-radius:8px;padding:3px 10px;background:var(--surface);color:#D5DAE3;
+}
+.shot img{
+  width:100%;height:auto;display:block;border:1px solid var(--line);
+  border-radius:14px;background:var(--surface-2);
+}
+.codecard{
+  background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:22px;
+  font:500 13.5px/1.7 ui-monospace,Consolas,monospace;color:#E5E7EB;overflow-x:auto;
+}
+.codecard .cm{color:#7B8496}
+.codecard .ok{color:var(--lime)}
+.codecard .hl{color:#93C5FD}
+
+/* Principles / Shortcuts rules */
+.rules{list-style:none;padding:0;display:grid;grid-template-columns:repeat(2,1fr);gap:0 44px;margin-top:20px}
+.rules li{display:grid;grid-template-columns:52px 1fr;gap:8px;padding:24px 0;border-top:1px solid var(--line)}
+.rules .n{font:800 14px ui-monospace,Consolas,monospace;color:var(--lime);padding-top:4px}
+.rules h3{font:800 19px system-ui,sans-serif;margin-bottom:4px}
+.rules p{color:var(--muted);font-size:15px}
+
+/* Interactive CLI / Shortcuts box */
+.cli-box{margin-top:28px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
+.cli-head{
+  display:flex;justify-content:space-between;align-items:center;padding:10px 16px;
+  border-bottom:1px solid var(--line);background:var(--surface-2);flex-wrap:wrap;gap:10px;
+}
+.cli-tabs{display:flex;gap:8px;flex-wrap:wrap}
+.cli-tab{
+  font:700 12.5px ui-monospace,Consolas,monospace;background:transparent;color:var(--muted);
+  border:1px solid transparent;border-radius:8px;padding:5px 11px;cursor:pointer;
+}
+.cli-tab.active{background:var(--bg);color:var(--lime);border-color:var(--line)}
+.copy-btn{
+  font:700 12px ui-monospace,Consolas,monospace;background:var(--bg);color:var(--ink);
+  border:1px solid var(--line);border-radius:8px;padding:5px 12px;cursor:pointer;
+}
+.copy-btn:hover{border-color:var(--lime);color:var(--lime)}
+.cli-body{padding:20px;font:500 13.5px/1.75 ui-monospace,Consolas,monospace;color:#E5E7EB;overflow-x:auto;white-space:pre}
+
+/* Comparison cards */
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:28px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:22px}
+.card .lab{font:700 12px ui-monospace,Consolas,monospace;text-transform:uppercase;letter-spacing:.08em;color:var(--lime);margin-bottom:8px}
+.card h3{font:800 19px system-ui,sans-serif;margin-bottom:8px}
+.card p{font-size:14.5px;color:var(--muted)}
+
+.more{
+  margin-top:28px;border:1px dashed #363B47;border-radius:var(--radius);
+  padding:28px;background:var(--surface);
+  display:flex;justify-content:space-between;gap:24px;align-items:center;flex-wrap:wrap;
+}
+.more h3{font:800 22px system-ui,sans-serif;margin-bottom:4px}
+.more p{color:var(--muted);font-size:15.5px}
+
+footer{padding:42px 0;border-top:1px solid var(--line);color:var(--muted);font:500 13.5px ui-monospace,Consolas,monospace}
+.foot{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+footer a{color:var(--ink)}
+footer a:hover{color:var(--lime)}
+
+@media(max-width:900px){
+  .pillars{grid-template-columns:repeat(2,1fr)}
+  .row{grid-template-columns:1fr}
+  .rules{grid-template-columns:1fr}
+  .steps{grid-template-columns:1fr}
+}
+@media(max-width:620px){
+  .nav-links{display:none}
+  .pillars{grid-template-columns:1fr}
+}
+</style>
 </head>
 <body>
-  <header>
-    <div class="container nav">
-      <a href="#" class="brand">
-        <img src="icon.svg" alt="Ícone do CapiTexto" />
-        <span>CapiTexto</span>
-      </a>
-      <nav class="nav-links">
-        <a href="#recursos">Recursos BR</a>
-        <a href="#atalhos">Atalhos</a>
-        <a href="#comparacao">Comparação</a>
-        <a href="https://github.com/marlon-agents/capitexto" target="_blank" rel="noopener">GitHub</a>
-      </nav>
-      <a class="btn btn-primary" href="https://github.com/marlon-agents/capitexto/releases/latest">Baixar Windows</a>
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="#">
+      <img src="icon.svg" alt="CapiTexto">
+      <span>capitexto</span>
+      <small>PT-BR · RUST</small>
+    </a>
+    <nav class="nav-links">
+      <a href="#pilares">Pilares</a>
+      <a href="#diferenciais">Diferenciais</a>
+      <a href="#atalhos">Atalhos</a>
+      <a href="https://github.com/marlon-agents/capitexto" target="_blank" rel="noopener">GitHub</a>
+    </nav>
+    <a class="btn lime" href="https://github.com/marlon-agents/capitexto/releases/latest">⬇ Baixar Desktop</a>
+  </div>
+</header>
+
+<main>
+  <section class="hero" style="border-top:0">
+    <div class="wrap">
+      <div class="kicker">Open-Source · Rust · 100% Offline · Feito para o Brasil</div>
+      <h1>O editor <em>.docx</em> brasileiro. Leve, nativo e pronto para ABNT.</h1>
+      <p class="hero-lead">
+        Sem Electron, sem assinatura mensal e sem nuvem obrigatória. O <strong>CapiTexto</strong> parte da base completa em Rust do WordCraft e entrega nativamente <strong>ABNT NBR 14724</strong>, <strong>R$ por extenso</strong>, <strong>validador CPF/CNPJ</strong>, <strong>Modo Redação ENEM</strong> e <strong>atalhos Word Brasil</strong>.
+      </p>
+      <div class="hero-actions">
+        <a class="btn lime" href="https://github.com/marlon-agents/capitexto/releases/latest">⬇ Baixar CapiTexto.exe (Windows)</a>
+        <a class="btn alt" href="https://github.com/marlon-agents/capitexto" target="_blank" rel="noopener">Ver Repositório no GitHub ↗</a>
+        <a class="btn alt" href="#video-demo">▶ Assistir Demonstração</a>
+      </div>
+      <div class="hero-meta">
+        Formatos: <span>.docx · .odt · .rtf · .md · .tex · PDF</span> &nbsp;|&nbsp; Licença: <span>MIT OR Apache-2.0</span>
+      </div>
+
+      <div class="media-frame" id="video-demo">
+        <div class="media-bar">
+          <div class="dots"><i></i><i></i><i></i></div>
+          <span>demo-capitexto.mp4 — CapiTexto Desktop (Windows x64)</span>
+          <span>1280×720 · 30fps</span>
+        </div>
+        <video controls autoplay muted loop playsinline poster="preview.jpg">
+          <source src="demo-capitexto.mp4" type="video/mp4">
+        </video>
+      </div>
     </div>
-  </header>
+  </section>
 
-  <main>
-    <section class="hero">
-      <div class="container">
-        <div class="badge"><span class="badge-dot"></span> 100% Gratuito · Offline · Feito em Rust</div>
-        <h1>O editor <span>.docx</span> leve, offline e pensado para o Brasil.</h1>
-        <p class="hero-sub">
-          Sem mensalidade, sem conta na nuvem e sem pesar no PC. O <strong>CapiTexto</strong> já vem com
-          <strong>ABNT NBR 14724 em 1 clique</strong>, modelos brasileiros, valor por extenso em Reais,
-          validador de CPF/CNPJ e atalhos do Word Brasil.
-        </p>
-        <div class="hero-cta">
-          <a class="btn btn-primary" href="https://github.com/marlon-agents/capitexto/releases/latest">
-            ⬇ Baixar CapiTexto para Windows (.exe)
-          </a>
-          <a class="btn btn-secondary" href="https://github.com/marlon-agents/capitexto" target="_blank" rel="noopener">
-            Ver código-fonte no GitHub
-          </a>
+  <section id="pilares">
+    <div class="wrap">
+      <div class="kicker">01 / Arquitetura &amp; Proposta</div>
+      <h2>Quatro pilares que separam o CapiTexto de uma simples tradução.</h2>
+      <p class="lead">Construído em Rust nativo sobre o ecossistema completo do WordCraft (tabelas, controle de alterações, mala direta e Zotero), com engenharia dedicada às normas e rotinas do Brasil.</p>
+      <div class="pillars">
+        <div class="pillar">
+          <span class="idx">01</span>
+          <h3>Binário Rust Nativo</h3>
+          <p>Abre instantaneamente sem Electron, sem telemetria, sem conta e 100% offline. Seus arquivos ficam na sua máquina.</p>
         </div>
-        <p class="hero-meta">
-          Compatível com <strong>.docx</strong>, <strong>.odt</strong>, <strong>.rtf</strong>, <strong>.md</strong> e exportação <strong>PDF</strong> · Licença MIT / Apache-2.0
-        </p>
-
-        <div class="hero-preview">
-          <video controls autoplay muted loop playsinline poster="preview.jpg" style="width:100%;display:block;border-radius:12px;">
-            <source src="demo-capitexto.mp4" type="video/mp4" />
-            <img src="preview.jpg" alt="Interface do CapiTexto com a aba Brasil & ABNT e documento NBR 14724" />
-          </video>
-          <p class="hero-caption"><strong>Demonstração Desktop ao vivo:</strong> digitação com atalhos Word Brasil, <strong>Aplicar ABNT NBR 14724</strong> em 1 clique, <strong>Citação 4 cm</strong>, <strong>R$ por Extenso</strong>, validação de <strong>CPF</strong> e <strong>Modo Redação ENEM (30 linhas)</strong>.</p>
+        <div class="pillar">
+          <span class="idx">02</span>
+          <h3>Aba Brasil &amp; ABNT</h3>
+          <p>Comandos nativos no motor e no Ribbon para NBR 14724, citação direta 4 cm (NBR 10520) e referências NBR 6023.</p>
+        </div>
+        <div class="pillar">
+          <span class="idx">03</span>
+          <h3>Escritório Brasileiro</h3>
+          <p>Conversor de valor em Reais (R$) por extenso e formatador/validador módulo 11 de CPF, CNPJ e CEP com 1 clique.</p>
+        </div>
+        <div class="pillar">
+          <span class="idx">04</span>
+          <h3>Memória Muscular BR</h3>
+          <p>Atalhos padrão do Word Brasil (Ctrl+N negrito, Ctrl+B salvar, Ctrl+S sublinhado) e papel A4 em PT-BR de fábrica.</p>
         </div>
       </div>
-    </section>
+    </div>
+  </section>
 
-    <section id="recursos">
-      <div class="container">
-        <div class="section-head">
-          <h2>Feito para quem escreve no Brasil de verdade</h2>
-          <p>Em vez de apenas traduzir menus, o CapiTexto resolve direto no Ribbon as tarefas do dia a dia acadêmico, jurídico e corporativo brasileiro.</p>
-        </div>
-
-        <div class="grid-3">
-          <article class="card">
-            <span class="card-tag green">Acadêmico</span>
-            <h3>ABNT NBR 14724 em 1 clique</h3>
-            <p>Aplica papel A4, margens 3/3/2/2 cm, fonte 12 pt, espaçamento 1,5, recuo de 1,25 cm e numeração no canto superior direito automaticamente.</p>
-          </article>
-
-          <article class="card">
-            <span class="card-tag green">Citações &amp; Referências</span>
-            <h3>Citação 4 cm &amp; NBR 6023</h3>
-            <p>Botão dedicado para citação direta longa (&gt; 3 linhas) com recuo de 4 cm e espaçamento simples, além de inserção rápida de citações NBR 10520 e referências.</p>
-          </article>
-
-          <article class="card">
-            <span class="card-tag gold">Escritório BR</span>
-            <h3>Valor por Extenso em Reais (R$)</h3>
-            <p>Selecione <code>R$ 1.500,50</code> e converta com 1 clique para <em>R$ 1.500,50 (um mil e quinhentos reais e cinquenta centavos)</em> em contratos e recibos.</p>
-          </article>
-
-          <article class="card">
-            <span class="card-tag gold">Documentos</span>
-            <h3>Validador de CPF, CNPJ e CEP</h3>
-            <p>Formata automaticamente CPF, CNPJ e CEP selecionados no texto e verifica os dígitos verificadores oficiais (módulo 11) na hora.</p>
-          </article>
-
-          <article class="card">
-            <span class="card-tag">Concursos &amp; ENEM</span>
-            <h3>Modo Redação (30 linhas)</h3>
-            <p>Conta as linhas reais renderizadas na página e informa quantas linhas faltam ou excedem o limite clássico de 30 linhas de provas e vestibulares.</p>
-          </article>
-
-          <article class="card">
-            <span class="card-tag">Modelos Nativos</span>
-            <h3>4 Templates Brasileiros em A4</h3>
-            <p>Comece em segundos com modelos prontos de <strong>Trabalho ABNT</strong>, <strong>Ofício</strong>, <strong>Contrato de Serviços</strong> e <strong>Currículo BR</strong>.</p>
-          </article>
-        </div>
+  <section id="diferenciais">
+    <div class="wrap">
+      <div class="kicker">02 / Diferenciais em Ação</div>
+      <h2>Ferramentas nativas para estudantes, escritórios e concurseiros.</h2>
+      <div class="filters">
+        <button class="flt active" data-filter="all">Todos</button>
+        <button class="flt" data-filter="abnt">ABNT</button>
+        <button class="flt" data-filter="office">Escritório BR</button>
+        <button class="flt" data-filter="enem">Concursos</button>
       </div>
-    </section>
 
-    <section id="atalhos" class="band">
-      <div class="container">
-        <div class="section-head">
-          <h2>Atalhos do Word Brasil por padrão</h2>
-          <p>Sua memória muscular funciona desde o primeiro segundo — sem precisar reaprender atalhos em inglês.</p>
-        </div>
-        <div class="kbd-grid">
-          <div class="kbd-item"><span>Negrito</span><kbd>Ctrl + N</kbd></div>
-          <div class="kbd-item"><span>Sublinhado</span><kbd>Ctrl + S</kbd></div>
-          <div class="kbd-item"><span>Salvar</span><kbd>Ctrl + B</kbd></div>
-          <div class="kbd-item"><span>Selecionar Tudo</span><kbd>Ctrl + T</kbd></div>
-          <div class="kbd-item"><span>Localizar</span><kbd>Ctrl + L</kbd></div>
-          <div class="kbd-item"><span>Substituir</span><kbd>Ctrl + U</kbd></div>
-          <div class="kbd-item"><span>Novo Documento</span><kbd>Ctrl + O</kbd></div>
-          <div class="kbd-item"><span>Abrir Arquivo</span><kbd>Ctrl + A</kbd></div>
-        </div>
-      </div>
-    </section>
-
-    <section id="comparacao">
-      <div class="container">
-        <div class="section-head">
-          <h2>Por que usar o CapiTexto?</h2>
-          <p>A base completa em Rust do WordCraft (com tabelas, controle de alterações, mala direta e Zotero) somada aos recursos nativos brasileiros.</p>
-        </div>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>Recurso</th>
-                <th>CapiTexto</th>
-                <th>Microsoft Word</th>
-                <th>WordCraft Lite</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td>Gratuito, Open-Source e Offline</td>
-                <td class="yes">Sim</td>
-                <td class="no">Assinatura paga</td>
-                <td class="yes">Sim</td>
-              </tr>
-              <tr>
-                <td>Nativo em Rust (sem Electron)</td>
-                <td class="yes">Sim</td>
-                <td class="no">Suite pesada</td>
-                <td class="yes">Sim</td>
-              </tr>
-              <tr>
-                <td>Compatível com .docx, .odt, .md e PDF</td>
-                <td class="yes">Sim</td>
-                <td class="yes">Sim</td>
-                <td class="yes">Sim</td>
-              </tr>
-              <tr>
-                <td>Controle de alterações, tabelas e mala direta</td>
-                <td class="yes">Sim</td>
-                <td class="yes">Sim</td>
-                <td class="no">Fora de escopo</td>
-              </tr>
-              <tr>
-                <td>Aba Brasil &amp; ABNT (NBR 14724 / 6023)</td>
-                <td class="yes">Nativo (1 clique)</td>
-                <td class="no">Configuração manual</td>
-                <td class="no">Não</td>
-              </tr>
-              <tr>
-                <td>R$ por Extenso + CPF/CNPJ + Redação 30 linhas</td>
-                <td class="yes">Nativo</td>
-                <td class="no">Não</td>
-                <td class="no">Não</td>
-              </tr>
-              <tr>
-                <td>Atalhos Word Brasil por padrão</td>
-                <td class="yes">Sim</td>
-                <td class="yes">Sim (em PT-BR)</td>
-                <td class="no">Padrão inglês</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-    </section>
-
-    <section>
-      <div class="container">
-        <div class="download-box">
-          <h2>Pronto para testar o CapiTexto?</h2>
-          <p>Baixe a versão desktop mais recente para Windows ou acompanhe o desenvolvimento aberto no GitHub.</p>
-          <div class="hero-cta">
-            <a class="btn btn-white" href="https://github.com/marlon-agents/capitexto/releases/latest">
-              ⬇ Baixar CapiTexto Desktop (Windows)
-            </a>
-            <a class="btn btn-outline-white" href="https://github.com/marlon-agents/capitexto/actions" target="_blank" rel="noopener">
-              Ver Builds no GitHub Actions
-            </a>
+      <div class="projects-list">
+        <div class="row" data-cat="abnt">
+          <div>
+            <span class="badge">ABNT · NBR 14724 / 10520 / 6023</span>
+            <h3>br.applyAbnt</h3>
+            <p>Em um clique na aba <strong>Brasil &amp; ABNT</strong>, o documento inteiro passa para A4, margens 3/3/2/2 cm, fonte 12 pt, espaçamento 1,5, recuo de primeira linha 1,25 cm e paginação no topo direito — mais botão dedicado para citação direta &gt; 3 linhas com recuo de 4 cm.</p>
+            <div class="tags">
+              <span>A4 210×297 mm</span>
+              <span>Margens 3/3/2/2 cm</span>
+              <span>Citação 4 cm</span>
+              <span>NBR 6023</span>
+            </div>
+          </div>
+          <div class="shot">
+            <img src="preview.jpg" alt="Interface Desktop do CapiTexto com aba Brasil & ABNT">
           </div>
         </div>
-      </div>
-    </section>
-  </main>
 
-  <footer>
-    <div class="container">
-      <p>
-        <strong>CapiTexto</strong> — Open-source sob licença <strong>MIT OR Apache-2.0</strong> ·
-        Baseado em <a href="https://github.com/storytold/wordcraft" target="_blank" rel="noopener">storytold/wordcraft</a> ·
-        <a href="https://github.com/marlon-agents/capitexto" target="_blank" rel="noopener">Repositório Oficial</a>
-      </p>
+        <div class="row" data-cat="office">
+          <div>
+            <span class="badge">Escritório BR · Contratos &amp; Recibos</span>
+            <h3>br.valorPorExtenso</h3>
+            <p>Selecione qualquer quantia no contrato ou recibo e converta instantaneamente para extenso oficial em Português do Brasil com concordância de singular, plural e milhões. Inclui <code>br.formatBrId</code> para formatar e validar CPF, CNPJ (módulo 11) e CEP.</p>
+            <div class="tags">
+              <span>R$ por Extenso</span>
+              <span>CPF módulo 11</span>
+              <span>CNPJ módulo 11</span>
+              <span>CEP</span>
+            </div>
+          </div>
+          <div class="codecard"><span class="cm">// Seleção no documento:</span>
+<span class="hl">"R$ 1.500,50"</span>  ──▶  <span class="ok">"R$ 1.500,50 (um mil e quinhentos reais e cinquenta centavos)"</span>
+
+<span class="cm">// Validação e máscara oficial (br.formatBrId):</span>
+<span class="hl">"52998224725"</span>     ──▶  <span class="ok">"529.982.247-25"</span>   <span class="cm">// valido: true (CPF)</span>
+<span class="hl">"11222333000181"</span>  ──▶  <span class="ok">"11.222.333/0001-81"</span> <span class="cm">// valido: true (CNPJ)</span>
+<span class="hl">"01310100"</span>        ──▶  <span class="ok">"01310-100"</span>         <span class="cm">// CEP formatado</span></div>
+        </div>
+
+        <div class="row" data-cat="enem">
+          <div>
+            <span class="badge">Concursos &amp; Vestibulares</span>
+            <h3>br.enemStatus</h3>
+            <p>Lê diretamente as linhas reais renderizadas no layout da página A4 (<code>Placed::Lines</code>) e informa quantas linhas já foram escritas, quantas restam e se o texto ultrapassou o limite clássico de <strong>30 linhas</strong> do ENEM e concursos públicos.</p>
+            <div class="tags">
+              <span>Limite 30 linhas</span>
+              <span>Layout real</span>
+              <span>Contagem de palavras</span>
+              <span>4 Templates BR</span>
+            </div>
+          </div>
+          <div class="codecard"><span class="cm">// Saída em tempo real de br.enemStatus:</span>
+{
+  <span class="hl">"linhas"</span>: <span class="ok">18</span>,
+  <span class="hl">"limite"</span>: 30,
+  <span class="hl">"restantes"</span>: <span class="ok">12</span>,
+  <span class="hl">"excesso"</span>: 0,
+  <span class="hl">"status"</span>: <span class="ok">"dentro_limite"</span>
+}</div>
+        </div>
+      </div>
     </div>
-  </footer>
+  </section>
+
+  <section id="atalhos">
+    <div class="wrap">
+      <div class="kicker">03 / Ergonomia &amp; Compilação</div>
+      <h2>Atalhos Word Brasil + Comandos rápidos.</h2>
+      <p class="lead">Pronto para usar ao abrir o executável ou para compilar do zero com os catálogos oficiais PT-BR embutidos.</p>
+
+      <div class="cli-box">
+        <div class="cli-head">
+          <div class="cli-tabs">
+            <button class="cli-tab active" data-tab="shortcuts">Atalhos Word Brasil</button>
+            <button class="cli-tab" data-tab="build">Build Windows (PowerShell)</button>
+            <button class="cli-tab" data-tab="templates">4 Modelos Nativos</button>
+          </div>
+          <button class="copy-btn" id="copyBtn">Copiar</button>
+        </div>
+        <div class="cli-body" id="cliBody">Ctrl + N   →  Negrito (format.bold)
+Ctrl + S   →  Sublinhado (format.underline)
+Ctrl + B   →  Salvar documento (file.save)
+Ctrl + T   →  Selecionar tudo (select.all)
+Ctrl + L   →  Localizar (edit.find)
+Ctrl + U   →  Substituir (edit.findReplace)
+Ctrl + O   →  Novo documento (file.new)
+Ctrl + A   →  Abrir arquivo (file.open)</div>
+      </div>
+
+      <ul class="rules">
+        <li>
+          <span class="n">01</span>
+          <div>
+            <h3>Compatibilidade real com .docx</h3>
+            <p>Abre e salva documentos Word com estilos, tabelas, cabeçalhos, controle de alterações e exportação direta para PDF.</p>
+          </div>
+        </li>
+        <li>
+          <span class="n">02</span>
+          <div>
+            <h3>Templates Brasileiros de fábrica</h3>
+            <p>Trabalho Acadêmico ABNT, Ofício, Contrato de Prestação de Serviços e Currículo BR já integrados ao menu Novo.</p>
+          </div>
+        </li>
+        <li>
+          <span class="n">03</span>
+          <div>
+            <h3>Privacidade total e zero assinatura</h3>
+            <p>Funciona 100% offline, sem login, sem anúncios, sem envio de documentos para servidores externos.</p>
+          </div>
+        </li>
+        <li>
+          <span class="n">04</span>
+          <div>
+            <h3>Sincronizado com o upstream open-source</h3>
+            <p>Construído sobre storytold/wordcraft sob licença MIT OR Apache-2.0, com builds automatizados no GitHub Actions.</p>
+          </div>
+        </li>
+      </ul>
+
+      <div class="steps">
+        <div class="card">
+          <div class="lab">Passo 01 · Download</div>
+          <h3>Baixe o CapiTexto.exe</h3>
+          <p>Pegue o executável mais recente na aba <a href="https://github.com/marlon-agents/capitexto/releases/latest"><strong>Releases do GitHub</strong></a> — sem instalador.</p>
+        </div>
+        <div class="card">
+          <div class="lab">Passo 02 · Modelo</div>
+          <h3>Escolha um template BR</h3>
+          <p>Abra um documento em branco A4 PT-BR ou comece direto em ABNT, Ofício, Contrato ou Currículo.</p>
+        </div>
+        <div class="card">
+          <div class="lab">Passo 03 · 1 Clique</div>
+          <h3>Use a aba Brasil &amp; ABNT</h3>
+          <p>Formate normas ABNT, converta valores em Reais por extenso, valide CPF/CNPJ e monitore redações de 30 linhas.</p>
+        </div>
+      </div>
+
+      <div class="more">
+        <div>
+          <h3>Pronto para testar o CapiTexto Desktop?</h3>
+          <p>Baixe o binário Windows compilado pelo GitHub Actions ou contribua direto no repositório.</p>
+        </div>
+        <div style="display:flex;gap:12px;flex-wrap:wrap">
+          <a class="btn lime" href="https://github.com/marlon-agents/capitexto/releases/latest">⬇ Baixar CapiTexto Desktop</a>
+          <a class="btn alt" href="https://github.com/marlon-agents/capitexto/actions" target="_blank" rel="noopener">Ver Builds Actions</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <span>CapiTexto · MIT OR Apache-2.0 · Baseado em <a href="https://github.com/storytold/wordcraft" target="_blank" rel="noopener">storytold/wordcraft</a></span>
+    <span><a href="https://github.com/marlon-agents/capitexto" target="_blank" rel="noopener">github.com/marlon-agents/capitexto</a></span>
+  </div>
+</footer>
+
+<script>
+const filters = document.querySelectorAll('.flt');
+const rows = document.querySelectorAll('.row[data-cat]');
+filters.forEach(btn => btn.addEventListener('click', () => {
+  filters.forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  const f = btn.dataset.filter;
+  rows.forEach(r => r.classList.toggle('hidden', f !== 'all' && r.dataset.cat !== f));
+}));
+
+const snippets = {
+  shortcuts: `Ctrl + N   →  Negrito (format.bold)
+Ctrl + S   →  Sublinhado (format.underline)
+Ctrl + B   →  Salvar documento (file.save)
+Ctrl + T   →  Selecionar tudo (select.all)
+Ctrl + L   →  Localizar (edit.find)
+Ctrl + U   →  Substituir (edit.findReplace)
+Ctrl + O   →  Novo documento (file.new)
+Ctrl + A   →  Abrir arquivo (file.open)`,
+  build: `git clone https://github.com/marlon-agents/capitexto.git
+git clone https://github.com/storytold/craft-i18n.git
+git -C craft-i18n checkout (Get-Content capitexto\\craft-i18n.rev -Raw).Trim()
+$env:CRAFT_I18N_DIR = (Resolve-Path craft-i18n).Path
+cd capitexto
+cargo run --release -p wordcraft`,
+  templates: `file.new {"template": "abnt"}       → Trabalho Acadêmico ABNT (NBR 14724)
+file.new {"template": "oficio"}     → Ofício Institucional Brasileiro
+file.new {"template": "contrato"}   → Contrato de Prestação de Serviços (CPF/CNPJ/R$)
+file.new {"template": "curriculo"}  → Currículo Profissional Brasileiro (A4)`
+};
+const tabs = document.querySelectorAll('.cli-tab');
+const body = document.getElementById('cliBody');
+tabs.forEach(t => t.addEventListener('click', () => {
+  tabs.forEach(x => x.classList.remove('active'));
+  t.classList.add('active');
+  body.textContent = snippets[t.dataset.tab];
+}));
+document.getElementById('copyBtn').addEventListener('click', () => {
+  navigator.clipboard?.writeText(body.textContent);
+  const b = document.getElementById('copyBtn');
+  b.textContent = 'Copiado ✓';
+  setTimeout(() => b.textContent = 'Copiar', 1500);
+});
+</script>
 </body>
 </html>
