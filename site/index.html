@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CapiTexto — O Processador de Textos Brasileiro em Rust</title>
+  <meta name="description" content="Gratuito, 100% offline, leve em Rust, compatível com .docx e pronto para o Brasil: ABNT NBR 14724 em 1 clique, R$ por extenso, CPF/CNPJ, Modo Redação ENEM e atalhos do Word Brasil." />
+  <link rel="icon" type="image/svg+xml" href="icon.svg" />
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #e2e8f0;
+      --blue: #1d56d8;
+      --blue-dark: #1640a8;
+      --green: #109b63;
+      --gold: #eab308;
+      --radius: 16px;
+      --shadow: 0 18px 45px rgba(15, 23, 42, 0.08);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: inherit; text-decoration: none; }
+    .container { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+
+    /* Nav */
+    header {
+      position: sticky; top: 0; z-index: 40;
+      background: rgba(248, 250, 252, 0.88);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav {
+      display: flex; align-items: center; justify-content: space-between;
+      height: 68px;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; font-weight: 800; font-size: 1.2rem; letter-spacing: -0.02em; }
+    .brand img { width: 34px; height: 34px; border-radius: 8px; }
+    .nav-links { display: flex; align-items: center; gap: 24px; font-size: 0.95rem; color: var(--muted); font-weight: 500; }
+    .nav-links a:hover { color: var(--blue); }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+      padding: 12px 22px; border-radius: 12px; font-weight: 600; font-size: 0.95rem;
+      transition: transform 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+      cursor: pointer; border: 1px solid transparent;
+    }
+    .btn-primary { background: var(--blue); color: #fff; box-shadow: 0 8px 20px rgba(29, 86, 216, 0.25); }
+    .btn-primary:hover { background: var(--blue-dark); transform: translateY(-1px); }
+    .btn-secondary { background: var(--surface); color: var(--text); border-color: var(--border); }
+    .btn-secondary:hover { border-color: #cbd5e1; background: #f1f5f9; }
+
+    /* Hero */
+    .hero { padding: 76px 0 56px; text-align: center; }
+    .badge {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 6px 14px; border-radius: 999px; font-size: 0.85rem; font-weight: 600;
+      background: #ecfdf5; color: #065f46; border: 1px solid #a7f3d0;
+      margin-bottom: 22px;
+    }
+    .badge-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); }
+    h1 {
+      font-size: clamp(2.2rem, 5vw, 3.6rem);
+      line-height: 1.08; letter-spacing: -0.03em; font-weight: 800;
+      max-width: 820px; margin: 0 auto 20px;
+    }
+    h1 span { color: var(--blue); }
+    .hero-sub {
+      font-size: 1.15rem; color: var(--muted);
+      max-width: 680px; margin: 0 auto 32px;
+    }
+    .hero-cta { display: flex; flex-wrap: wrap; gap: 14px; justify-content: center; margin-bottom: 18px; }
+    .hero-meta { font-size: 0.88rem; color: var(--muted); }
+    .hero-preview {
+      margin-top: 46px;
+      background: var(--surface);
+      padding: 12px;
+      border-radius: 20px;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+    }
+    .hero-preview img { width: 100%; display: block; border-radius: 12px; }
+    .hero-caption { font-size: 0.85rem; color: var(--muted); margin-top: 10px; }
+
+    /* Sections */
+    section { padding: 72px 0; }
+    .section-head { text-align: center; max-width: 680px; margin: 0 auto 48px; }
+    .section-head h2 { font-size: clamp(1.7rem, 3.2vw, 2.35rem); letter-spacing: -0.025em; margin-bottom: 12px; }
+    .section-head p { color: var(--muted); font-size: 1.05rem; }
+
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 22px; }
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 26px;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    .card:hover { transform: translateY(-2px); box-shadow: 0 12px 28px rgba(15, 23, 42, 0.06); }
+    .card-tag {
+      display: inline-block; font-size: 0.78rem; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.04em; padding: 4px 10px; border-radius: 8px;
+      background: #eff6ff; color: var(--blue); margin-bottom: 14px;
+    }
+    .card-tag.green { background: #ecfdf5; color: #047857; }
+    .card-tag.gold { background: #fefce8; color: #a16207; }
+    .card h3 { font-size: 1.15rem; margin-bottom: 8px; }
+    .card p { color: var(--muted); font-size: 0.95rem; }
+
+    /* Shortcuts & Formats band */
+    .band {
+      background: var(--surface); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);
+    }
+    .kbd-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; }
+    .kbd-item {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 14px 16px; border-radius: 12px; background: var(--bg); border: 1px solid var(--border);
+      font-size: 0.93rem;
+    }
+    kbd {
+      background: #fff; border: 1px solid #cbd5e1; border-bottom-width: 2px;
+      border-radius: 6px; padding: 3px 8px; font-family: ui-monospace, Consolas, monospace;
+      font-size: 0.84rem; font-weight: 700; color: var(--text);
+    }
+
+    /* Comparison table */
+    .table-wrap { overflow-x: auto; background: var(--surface); border-radius: var(--radius); border: 1px solid var(--border); }
+    table { width: 100%; border-collapse: collapse; text-align: left; font-size: 0.95rem; }
+    th, td { padding: 15px 18px; border-bottom: 1px solid var(--border); }
+    th { background: #f1f5f9; font-weight: 700; }
+    tr:last-child td { border-bottom: none; }
+    .yes { color: var(--green); font-weight: 700; }
+    .no { color: #94a3b8; }
+
+    /* Download box */
+    .download-box {
+      background: linear-gradient(135deg, #1d56d8 0%, #153e9c 100%);
+      color: #fff; border-radius: 24px; padding: 48px 32px; text-align: center;
+      box-shadow: 0 20px 50px rgba(29, 86, 216, 0.28);
+    }
+    .download-box h2 { font-size: clamp(1.7rem, 3vw, 2.3rem); margin-bottom: 12px; }
+    .download-box p { color: #dbeafe; max-width: 600px; margin: 0 auto 28px; }
+    .btn-white { background: #fff; color: var(--blue-dark); }
+    .btn-white:hover { background: #eff6ff; transform: translateY(-1px); }
+    .btn-outline-white { background: transparent; color: #fff; border-color: rgba(255,255,255,0.35); }
+    .btn-outline-white:hover { background: rgba(255,255,255,0.12); }
+
+    footer {
+      padding: 40px 0; text-align: center; color: var(--muted); font-size: 0.9rem;
+      border-top: 1px solid var(--border);
+    }
+    footer a { color: var(--blue); font-weight: 500; }
+    @media (max-width: 680px) {
+      .nav-links { display: none; }
+      .hero { padding-top: 48px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <a href="#" class="brand">
+        <img src="icon.svg" alt="Ícone do CapiTexto" />
+        <span>CapiTexto</span>
+      </a>
+      <nav class="nav-links">
+        <a href="#recursos">Recursos BR</a>
+        <a href="#atalhos">Atalhos</a>
+        <a href="#comparacao">Comparação</a>
+        <a href="https://github.com/marlon-agents/capitexto" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+      <a class="btn btn-primary" href="https://github.com/marlon-agents/capitexto/releases/latest">Baixar Windows</a>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="container">
+        <div class="badge"><span class="badge-dot"></span> 100% Gratuito · Offline · Feito em Rust</div>
+        <h1>O editor <span>.docx</span> leve, offline e pensado para o Brasil.</h1>
+        <p class="hero-sub">
+          Sem mensalidade, sem conta na nuvem e sem pesar no PC. O <strong>CapiTexto</strong> já vem com
+          <strong>ABNT NBR 14724 em 1 clique</strong>, modelos brasileiros, valor por extenso em Reais,
+          validador de CPF/CNPJ e atalhos do Word Brasil.
+        </p>
+        <div class="hero-cta">
+          <a class="btn btn-primary" href="https://github.com/marlon-agents/capitexto/releases/latest">
+            ⬇ Baixar CapiTexto para Windows (.exe)
+          </a>
+          <a class="btn btn-secondary" href="https://github.com/marlon-agents/capitexto" target="_blank" rel="noopener">
+            Ver código-fonte no GitHub
+          </a>
+        </div>
+        <p class="hero-meta">
+          Compatível com <strong>.docx</strong>, <strong>.odt</strong>, <strong>.rtf</strong>, <strong>.md</strong> e exportação <strong>PDF</strong> · Licença MIT / Apache-2.0
+        </p>
+
+        <div class="hero-preview">
+          <video controls autoplay muted loop playsinline poster="preview.jpg" style="width:100%;display:block;border-radius:12px;">
+            <source src="demo-capitexto.mp4" type="video/mp4" />
+            <img src="preview.jpg" alt="Interface do CapiTexto com a aba Brasil & ABNT e documento NBR 14724" />
+          </video>
+          <p class="hero-caption"><strong>Demonstração Desktop ao vivo:</strong> digitação com atalhos Word Brasil, <strong>Aplicar ABNT NBR 14724</strong> em 1 clique, <strong>Citação 4 cm</strong>, <strong>R$ por Extenso</strong>, validação de <strong>CPF</strong> e <strong>Modo Redação ENEM (30 linhas)</strong>.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="recursos">
+      <div class="container">
+        <div class="section-head">
+          <h2>Feito para quem escreve no Brasil de verdade</h2>
+          <p>Em vez de apenas traduzir menus, o CapiTexto resolve direto no Ribbon as tarefas do dia a dia acadêmico, jurídico e corporativo brasileiro.</p>
+        </div>
+
+        <div class="grid-3">
+          <article class="card">
+            <span class="card-tag green">Acadêmico</span>
+            <h3>ABNT NBR 14724 em 1 clique</h3>
+            <p>Aplica papel A4, margens 3/3/2/2 cm, fonte 12 pt, espaçamento 1,5, recuo de 1,25 cm e numeração no canto superior direito automaticamente.</p>
+          </article>
+
+          <article class="card">
+            <span class="card-tag green">Citações &amp; Referências</span>
+            <h3>Citação 4 cm &amp; NBR 6023</h3>
+            <p>Botão dedicado para citação direta longa (&gt; 3 linhas) com recuo de 4 cm e espaçamento simples, além de inserção rápida de citações NBR 10520 e referências.</p>
+          </article>
+
+          <article class="card">
+            <span class="card-tag gold">Escritório BR</span>
+            <h3>Valor por Extenso em Reais (R$)</h3>
+            <p>Selecione <code>R$ 1.500,50</code> e converta com 1 clique para <em>R$ 1.500,50 (um mil e quinhentos reais e cinquenta centavos)</em> em contratos e recibos.</p>
+          </article>
+
+          <article class="card">
+            <span class="card-tag gold">Documentos</span>
+            <h3>Validador de CPF, CNPJ e CEP</h3>
+            <p>Formata automaticamente CPF, CNPJ e CEP selecionados no texto e verifica os dígitos verificadores oficiais (módulo 11) na hora.</p>
+          </article>
+
+          <article class="card">
+            <span class="card-tag">Concursos &amp; ENEM</span>
+            <h3>Modo Redação (30 linhas)</h3>
+            <p>Conta as linhas reais renderizadas na página e informa quantas linhas faltam ou excedem o limite clássico de 30 linhas de provas e vestibulares.</p>
+          </article>
+
+          <article class="card">
+            <span class="card-tag">Modelos Nativos</span>
+            <h3>4 Templates Brasileiros em A4</h3>
+            <p>Comece em segundos com modelos prontos de <strong>Trabalho ABNT</strong>, <strong>Ofício</strong>, <strong>Contrato de Serviços</strong> e <strong>Currículo BR</strong>.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="atalhos" class="band">
+      <div class="container">
+        <div class="section-head">
+          <h2>Atalhos do Word Brasil por padrão</h2>
+          <p>Sua memória muscular funciona desde o primeiro segundo — sem precisar reaprender atalhos em inglês.</p>
+        </div>
+        <div class="kbd-grid">
+          <div class="kbd-item"><span>Negrito</span><kbd>Ctrl + N</kbd></div>
+          <div class="kbd-item"><span>Sublinhado</span><kbd>Ctrl + S</kbd></div>
+          <div class="kbd-item"><span>Salvar</span><kbd>Ctrl + B</kbd></div>
+          <div class="kbd-item"><span>Selecionar Tudo</span><kbd>Ctrl + T</kbd></div>
+          <div class="kbd-item"><span>Localizar</span><kbd>Ctrl + L</kbd></div>
+          <div class="kbd-item"><span>Substituir</span><kbd>Ctrl + U</kbd></div>
+          <div class="kbd-item"><span>Novo Documento</span><kbd>Ctrl + O</kbd></div>
+          <div class="kbd-item"><span>Abrir Arquivo</span><kbd>Ctrl + A</kbd></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="comparacao">
+      <div class="container">
+        <div class="section-head">
+          <h2>Por que usar o CapiTexto?</h2>
+          <p>A base completa em Rust do WordCraft (com tabelas, controle de alterações, mala direta e Zotero) somada aos recursos nativos brasileiros.</p>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Recurso</th>
+                <th>CapiTexto</th>
+                <th>Microsoft Word</th>
+                <th>WordCraft Lite</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Gratuito, Open-Source e Offline</td>
+                <td class="yes">Sim</td>
+                <td class="no">Assinatura paga</td>
+                <td class="yes">Sim</td>
+              </tr>
+              <tr>
+                <td>Nativo em Rust (sem Electron)</td>
+                <td class="yes">Sim</td>
+                <td class="no">Suite pesada</td>
+                <td class="yes">Sim</td>
+              </tr>
+              <tr>
+                <td>Compatível com .docx, .odt, .md e PDF</td>
+                <td class="yes">Sim</td>
+                <td class="yes">Sim</td>
+                <td class="yes">Sim</td>
+              </tr>
+              <tr>
+                <td>Controle de alterações, tabelas e mala direta</td>
+                <td class="yes">Sim</td>
+                <td class="yes">Sim</td>
+                <td class="no">Fora de escopo</td>
+              </tr>
+              <tr>
+                <td>Aba Brasil &amp; ABNT (NBR 14724 / 6023)</td>
+                <td class="yes">Nativo (1 clique)</td>
+                <td class="no">Configuração manual</td>
+                <td class="no">Não</td>
+              </tr>
+              <tr>
+                <td>R$ por Extenso + CPF/CNPJ + Redação 30 linhas</td>
+                <td class="yes">Nativo</td>
+                <td class="no">Não</td>
+                <td class="no">Não</td>
+              </tr>
+              <tr>
+                <td>Atalhos Word Brasil por padrão</td>
+                <td class="yes">Sim</td>
+                <td class="yes">Sim (em PT-BR)</td>
+                <td class="no">Padrão inglês</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="container">
+        <div class="download-box">
+          <h2>Pronto para testar o CapiTexto?</h2>
+          <p>Baixe a versão desktop mais recente para Windows ou acompanhe o desenvolvimento aberto no GitHub.</p>
+          <div class="hero-cta">
+            <a class="btn btn-white" href="https://github.com/marlon-agents/capitexto/releases/latest">
+              ⬇ Baixar CapiTexto Desktop (Windows)
+            </a>
+            <a class="btn btn-outline-white" href="https://github.com/marlon-agents/capitexto/actions" target="_blank" rel="noopener">
+              Ver Builds no GitHub Actions
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      <p>
+        <strong>CapiTexto</strong> — Open-source sob licença <strong>MIT OR Apache-2.0</strong> ·
+        Baseado em <a href="https://github.com/storytold/wordcraft" target="_blank" rel="noopener">storytold/wordcraft</a> ·
+        <a href="https://github.com/marlon-agents/capitexto" target="_blank" rel="noopener">Repositório Oficial</a>
+      </p>
+    </div>
+  </footer>
+</body>
+</html>

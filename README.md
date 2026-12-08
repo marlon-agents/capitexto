@@ -1,8 +1,33 @@
 # CapiTexto
 
-Processador de textos gratuito, leve, 100% offline e em Rust feito para o Brasil — compatível com `.docx`, `.odt`, `.rtf`, `.md` e exportação nativa em PDF.
+<p align="center">
+  <img src="assets/app-icon/wordcraft.svg" alt="Ícone do CapiTexto" width="96" />
+</p>
 
-Baseado no projeto open-source [storytold/wordcraft](https://github.com/storytold/wordcraft) (licenciado sob MIT OR Apache-2.0), o **CapiTexto** traz identidade brasileira (com a capivara como mascote) e ferramentas nativas para estudantes, escritórios e concurseiros.
+<p align="center">
+  <strong>O processador de textos brasileiro em Rust — gratuito, 100% offline, compatível com <code>.docx</code> e pronto para ABNT.</strong>
+</p>
+
+<p align="center">
+  <a href="https://marlon-agents.github.io/capitexto/"><strong>🌐 Landing Page Oficial</strong></a> ·
+  <a href="https://github.com/marlon-agents/capitexto/releases/latest"><strong>⬇ Baixar CapiTexto Desktop (Windows .exe)</strong></a> ·
+  <a href="https://github.com/marlon-agents/capitexto/actions"><strong>⚙️ Builds (GitHub Actions)</strong></a>
+</p>
+
+<p align="center">
+  <img src="site/preview.jpg" alt="Interface do CapiTexto com a aba Brasil & ABNT e documento formatado na NBR 14724" width="920" />
+</p>
+
+## 🎬 Demonstração em Vídeo (Desktop)
+
+Veja o **CapiTexto Desktop** digitando texto ao vivo e aplicando os diferenciais brasileiros (ABNT NBR 14724 em 1 clique, Citação 4 cm, R$ por Extenso, validação de CPF e Modo Redação ENEM 30 linhas):
+
+- **[▶ Assistir ao vídeo na Landing Page](https://marlon-agents.github.io/capitexto/)**
+- **[📥 Baixar vídeo de demonstração (`demo-capitexto.mp4`)](site/demo-capitexto.mp4)**
+
+---
+
+Baseado no projeto open-source [storytold/wordcraft](https://github.com/storytold/wordcraft) (licenciado sob MIT OR Apache-2.0), o **CapiTexto** traz identidade brasileira (com a capivara como mascote) e ferramentas nativas para estudantes, escritórios, advogados e concurseiros.
 
 ## Diferenciais Brasileiros
 
@@ -14,13 +39,17 @@ Baseado no projeto open-source [storytold/wordcraft](https://github.com/storytol
   * **Valor por Extenso (`R$`):** converte automaticamente valores selecionados (ex.: `R$ 1.500,50` → `R$ 1.500,50 (um mil e quinhentos reais e cinquenta centavos)`).
   * **CPF / CNPJ / CEP:** formata e valida dígitos verificadores oficiais (módulo 11).
   * **Modo Redação ENEM / Concursos:** contador real de linhas do layout com limite de **30 linhas**.
-* **4 Templates Nativos Brasileiros:** Trabalho Acadêmico ABNT, Ofício, Contrato de Prestação de Serviços e Currículo BR.
-* **Atalhos do Word Brasil:** `Ctrl+N` (negrito), `Ctrl+S` (sublinhado), `Ctrl+B` (salvar), `Ctrl+T` (selecionar tudo), `Ctrl+L` (localizar), `Ctrl+U` (substituir), `Ctrl+O` (novo) e `Ctrl+A` (abrir).
+* **4 Templates Nativos Brasileiros (A4):** Trabalho Acadêmico ABNT, Ofício, Contrato de Prestação de Serviços e Currículo BR.
+* **Atalhos do Word Brasil por padrão:** `Ctrl+N` (negrito), `Ctrl+S` (sublinhado), `Ctrl+B` (salvar), `Ctrl+T` (selecionar tudo), `Ctrl+L` (localizar), `Ctrl+U` (substituir), `Ctrl+O` (novo) e `Ctrl+A` (abrir).
+
+## Download Desktop (Windows)
+
+Acesse a página de [**Releases**](https://github.com/marlon-agents/capitexto/releases/latest) e baixe **`CapiTexto.exe`** (ou `CapiTexto-Windows-x64.zip`). Não precisa de instalador, conta ou internet.
 
 ## Como compilar localmente
 
 ```powershell
-# 1. Clone também o catálogo de traduções na revisão de craft-i18n.rev
+# 1. Clone o catálogo de traduções na revisão de craft-i18n.rev
 git clone https://github.com/storytold/craft-i18n.git ..\craft-i18n
 git -C ..\craft-i18n checkout (Get-Content craft-i18n.rev -Raw).Trim()
 
@@ -28,8 +57,6 @@ git -C ..\craft-i18n checkout (Get-Content craft-i18n.rev -Raw).Trim()
 $env:CRAFT_I18N_DIR = (Resolve-Path ..\craft-i18n).Path
 cargo run --release -p wordcraft
 ```
-
-> **Build automático na nuvem:** o workflow [build-capitexto.yml](.github/workflows/build-capitexto.yml) compila `CapiTexto.exe` automaticamente no GitHub Actions.
 
 ## Licença e Créditos
 

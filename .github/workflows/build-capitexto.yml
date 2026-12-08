@@ -3,7 +3,14 @@ name: Build CapiTexto (Windows)
 on:
   push:
     branches: [ main ]
+    paths-ignore:
+      - 'site/**'
+      - 'README.md'
+      - '.github/workflows/pages.yml'
   workflow_dispatch:
+
+permissions:
+  contents: write
 
 jobs:
   build-windows:
@@ -38,9 +45,36 @@ jobs:
           cargo build --release -p wordcraft
           New-Item -ItemType Directory -Force -Path dist | Out-Null
           Copy-Item target\release\wordcraft.exe dist\CapiTexto.exe
+          Compress-Archive -Path dist\CapiTexto.exe -DestinationPath dist\CapiTexto-Windows-x64.zip -Force
 
       - name: Upload CapiTexto.exe artifact
         uses: actions/upload-artifact@v4
         with:
           name: CapiTexto-windows-x64
-          path: dist/CapiTexto.exe
+          path: |
+            dist/CapiTexto.exe
+            dist/CapiTexto-Windows-x64.zip
+
+      - name: Publish GitHub Release (v0.1.0-br)
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $tag = "v0.1.0-br"
+          $notes = @"
+          ## CapiTexto Desktop (Windows x64)
+
+          Primeira compilação brasileira do **CapiTexto** (baseado em \`storytold/wordcraft\`):
+          - Interface e correção em **PT-BR** + papel **A4** padrão
+          - Aba exclusiva **Brasil & ABNT** (NBR 14724, Citação 4 cm, NBR 6023, R$ por Extenso, CPF/CNPJ/CEP e Modo Redação ENEM 30 linhas)
+          - 4 templates nativos brasileiros (Trabalho ABNT, Ofício, Contrato e Currículo BR)
+          - Atalhos do Word Brasil por padrão (\`Ctrl+N\`, \`Ctrl+S\`, \`Ctrl+B\`, \`Ctrl+T\`, \`Ctrl+L\`, \`Ctrl+U\`)
+          - Novo ícone vetorial da capivara
+
+          **Como usar:** baixe \`CapiTexto.exe\` (ou \`CapiTexto-Windows-x64.zip\`) e execute diretamente — sem instalador e 100% offline.
+          "@
+          if (gh release view $tag 2>$null) {
+            gh release upload $tag dist\CapiTexto.exe dist\CapiTexto-Windows-x64.zip --clobber
+          } else {
+            gh release create $tag dist\CapiTexto.exe dist\CapiTexto-Windows-x64.zip --title "CapiTexto v0.1.0-br (Windows Desktop)" --notes $notes --latest
+          }
