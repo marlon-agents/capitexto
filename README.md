@@ -1,7 +1,7 @@
 # CapiTexto
 
 <p align="center">
-  <img src="assets/app-icon/wordcraft.svg" alt="Ícone do CapiTexto" width="96" />
+  <img src="assets/app-icon/wordcraft.svg" alt="Ícone do CapiTexto" width="92" />
 </p>
 
 <p align="center">
@@ -14,17 +14,38 @@
   <a href="https://github.com/marlon-agents/capitexto/actions"><strong>⚙️ Builds (GitHub Actions)</strong></a>
 </p>
 
-<p align="center">
-  <img src="site/preview.jpg" alt="Interface do CapiTexto com a aba Brasil & ABNT e documento formatado na NBR 14724" width="920" />
-</p>
+## 🖥️ Visão Geral Desktop (Interface + Vídeo ao Vivo)
 
-## 🎬 Demonstração em Vídeo (Desktop)
-
-Veja o **CapiTexto Desktop** digitando texto ao vivo e aplicando os diferenciais brasileiros (ABNT NBR 14724 em 1 clique, Citação 4 cm, R$ por Extenso, validação de CPF e Modo Redação ENEM 30 linhas):
-
-- **[▶ Assistir aos vídeos (16:9 e 9:16) na Landing Page](https://marlon-agents.github.io/capitexto/)**
-- **[📥 Vídeo Horizontal 16:9 (`demo-capitexto.mp4` · 60 FPS + Áudio PT-BR)](site/demo-capitexto.mp4)**
-- **[📱 Vídeo Vertical 9:16 para Reels / Shorts / TikTok (`demo-capitexto-vertical.mp4` · 60 FPS)](site/demo-capitexto-vertical.mp4)**
+<table>
+  <tr>
+    <th align="center" width="50%">📸 Interface Desktop (Aba Brasil &amp; ABNT)</th>
+    <th align="center" width="50%">🎬 Demonstração ao Vivo (Clique para 60 FPS + Áudio PT-BR)</th>
+  </tr>
+  <tr>
+    <td align="center">
+      <a href="https://marlon-agents.github.io/capitexto/">
+        <img src="site/preview.jpg" alt="Interface Desktop do CapiTexto com aba Brasil & ABNT" width="100%" />
+      </a>
+    </td>
+    <td align="center">
+      <a href="https://marlon-agents.github.io/capitexto/#video-demo">
+        <img src="site/demo-capitexto-preview.gif" alt="Demonstração ao vivo do CapiTexto Desktop aplicando ABNT, Citação 4 cm, R$ por Extenso, CPF e ENEM" width="100%" />
+      </a>
+    </td>
+  </tr>
+  <tr>
+    <td align="center">
+      <sub>Aba exclusiva <strong>Brasil &amp; ABNT</strong>, régua em cm, papel A4 e barra de status PT-BR.</sub>
+    </td>
+    <td align="center">
+      <sub>
+        <a href="https://marlon-agents.github.io/capitexto/#video-demo"><strong>▶ Assistir com Áudio PT-BR</strong></a> ·
+        <a href="site/demo-capitexto.mp4"><strong>⬇ MP4 16:9 (60 FPS)</strong></a> ·
+        <a href="site/demo-capitexto-vertical.mp4"><strong>📱 MP4 9:16 Vertical</strong></a>
+      </sub>
+    </td>
+  </tr>
+</table>
 
 ---
 
