@@ -1,0 +1,46 @@
+name: Build CapiTexto (Windows)
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout CapiTexto
+        uses: actions/checkout@v4
+
+      - name: Checkout craft-i18n (PT-BR catalogs)
+        shell: pwsh
+        run: |
+          $rev = (Get-Content craft-i18n.rev -Raw).Trim()
+          git clone https://github.com/storytold/craft-i18n.git ..\craft-i18n
+          git -C ..\craft-i18n checkout $rev
+
+      - name: Setup Rust stable
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Rust cache
+        uses: Swatinem/rust-cache@v2
+
+      - name: Test Brazilian engine module
+        shell: pwsh
+        run: cargo test -p wordcraft-engine br::tests
+
+      - name: Build CapiTexto (Windows x64)
+        shell: pwsh
+        env:
+          CRAFT_I18N_DIR: ${{ github.workspace }}\..\craft-i18n
+          CRAFT_I18N_REQUIRED: "1"
+        run: |
+          cargo build --release -p wordcraft
+          New-Item -ItemType Directory -Force -Path dist | Out-Null
+          Copy-Item target\release\wordcraft.exe dist\CapiTexto.exe
+
+      - name: Upload CapiTexto.exe artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: CapiTexto-windows-x64
+          path: dist/CapiTexto.exe

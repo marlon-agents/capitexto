@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- CapiTexto (WordCraft BR) — Vetor oficial: capivara + folha + pena -->
+  <rect width="512" height="512" rx="112" fill="#1D56D8"/>
+
+  <!-- Folha de documento com dobra -->
+  <path d="M138 82 H316 L382 148 V392 C382 403 373 412 362 412 H158 C147 412 138 403 138 392 Z" fill="#FFFFFF"/>
+  <path d="M316 82 V134 C316 142 322 148 330 148 H382 Z" fill="#DBEAFE"/>
+  <!-- Linhas de texto -->
+  <rect x="172" y="132" width="112" height="14" rx="7" fill="#C7D9F8"/>
+  <rect x="172" y="162" width="156" height="14" rx="7" fill="#C7D9F8"/>
+  <rect x="172" y="192" width="134" height="14" rx="7" fill="#C7D9F8"/>
+
+  <!-- Capivara minimalista fofa espiando -->
+  <g>
+    <!-- Orelhas -->
+    <ellipse cx="222" cy="236" rx="14" ry="18" fill="#A66B38"/>
+    <ellipse cx="304" cy="240" rx="14" ry="18" fill="#A66B38"/>
+    <!-- Pescoço -->
+    <path d="M214 338 L206 412 H302 L296 334 Z" fill="#B57540"/>
+    <!-- Cabeça arredondada -->
+    <path d="M168 308 C168 258 206 232 256 232 C304 232 336 260 336 306 C336 344 304 366 254 366 C198 366 168 344 168 308 Z" fill="#C98850"/>
+    <!-- Focinho -->
+    <path d="M168 304 C168 286 184 276 206 276 C224 276 234 290 234 312 C234 334 220 348 198 348 C178 348 168 330 168 304 Z" fill="#A66B38"/>
+    <!-- Narinas e sorriso -->
+    <path d="M180 296 Q186 290 190 298" fill="none" stroke="#5B3416" stroke-width="4.5" stroke-linecap="round"/>
+    <path d="M202 298 Q208 290 212 296" fill="none" stroke="#5B3416" stroke-width="4.5" stroke-linecap="round"/>
+    <path d="M184 324 Q196 334 210 324" fill="none" stroke="#5B3416" stroke-width="4.5" stroke-linecap="round"/>
+    <!-- Olho e bochecha fofa -->
+    <circle cx="268" cy="284" r="8" fill="#42240E"/>
+    <ellipse cx="278" cy="304" rx="11" ry="6" fill="#F27263"/>
+  </g>
+
+  <!-- Caneta-tinteiro (verde e amarelo Brasil) -->
+  <g transform="translate(332, 340) rotate(36)">
+    <!-- Colar verde -->
+    <rect x="-26" y="-88" width="52" height="54" rx="10" fill="#109B63"/>
+    <rect x="-32" y="-42" width="64" height="12" rx="6" fill="#0B7D4F"/>
+    <!-- Ponta dourada -->
+    <path d="M-28 -30 L28 -30 L40 24 L0 88 L-40 24 Z" fill="#FACC15"/>
+    <path d="M0 -30 L28 -30 L40 24 L0 88 Z" fill="#F59E0B"/>
+    <circle cx="0" cy="18" r="10" fill="#0B7D4F"/>
+    <line x1="0" y1="26" x2="0" y2="86" stroke="#0B7D4F" stroke-width="6" stroke-linecap="round"/>
+  </g>
+</svg>
