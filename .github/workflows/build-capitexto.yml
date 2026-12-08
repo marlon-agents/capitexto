@@ -10,7 +10,7 @@ jobs:
     runs-on: windows-latest
     steps:
       - name: Checkout CapiTexto
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Checkout craft-i18n (PT-BR catalogs)
         shell: pwsh
@@ -40,7 +40,7 @@ jobs:
           Copy-Item target\release\wordcraft.exe dist\CapiTexto.exe
 
       - name: Upload CapiTexto.exe artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: CapiTexto-windows-x64
           path: dist/CapiTexto.exe
